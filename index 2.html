@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gedicht-Trainer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 28%),
+        radial-gradient(circle at top right, rgba(34,197,94,0.12), transparent 20%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(17,24,39,0.72);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 800px;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(17,24,39,0.82);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 22px 8px;
+    }
+
+    .card-body {
+      padding: 0 22px 22px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1 1 180px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #08111e;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #05240f;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #2f1700;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #f87171);
+      color: #310707;
+    }
+
+    .stanza-block, .practice-block, .original-block {
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 14px;
+    }
+
+    .stanza-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #dbeafe;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status.show { display: block; }
+    .status.info { background: rgba(56,189,248,0.12); color: #bae6fd; border: 1px solid rgba(56,189,248,0.25); }
+    .status.success { background: rgba(34,197,94,0.12); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.25); }
+    .status.warn { background: rgba(245,158,11,0.12); color: #fde68a; border: 1px solid rgba(245,158,11,0.25); }
+    .status.error { background: rgba(239,68,68,0.12); color: #fecaca; border: 1px solid rgba(239,68,68,0.25); }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .score {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-right: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge.good { background: rgba(34,197,94,0.14); color: #86efac; }
+    .badge.ok { background: rgba(245,158,11,0.14); color: #fde68a; }
+    .badge.bad { background: rgba(239,68,68,0.14); color: #fca5a5; }
+
+    .poem-preview {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      color: #f8fafc;
+    }
+
+    .empty-state {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(255,255,255,0.14);
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .tiny {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 16px; }
+      .hero, .card-header, .card-body { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Gedicht-Trainer</h1>
+      <p class="subtitle">
+        Gib ein Gedicht mit Titel und Strophen ein, speichere es und übe es danach auswendig.
+        Die Seite vergleicht deine Eingabe mit dem Original und zeigt dir, wie gut du warst.
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>1. Gedicht eingeben</h2>
+          <p class="muted">Titel festlegen, Anzahl der Strophen wählen und den Text eintragen.</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="poemTitle">Titel</label>
+            <input id="poemTitle" type="text" placeholder="z. B. Der Erlkönig" />
+          </div>
+
+          <div class="field">
+            <label for="stanzaCount">Wie viele Strophen?</label>
+            <input id="stanzaCount" type="number" min="1" max="20" value="2" />
+          </div>
+
+          <div class="row" style="margin-bottom: 16px;">
+            <button class="btn-primary" id="generateFieldsBtn">Strophenfelder erstellen</button>
+            <button class="btn-success" id="savePoemBtn">Gedicht speichern</button>
+            <button class="btn-danger" id="clearPoemBtn">Alles löschen</button>
+          </div>
+
+          <div id="stanzaInputs"></div>
+          <div id="editorStatus" class="status info"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>2. Auswendig üben</h2>
+          <p class="muted">Schreibe das Gedicht nach. Danach bekommst du eine Auswertung.</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Aktuelles Gedicht</label>
+            <div id="currentPoemInfo" class="empty-state">Noch kein Gedicht gespeichert.</div>
+          </div>
+
+          <div class="row" style="margin-bottom: 16px;">
+            <button class="btn-secondary" id="startPracticeBtn">Übung starten</button>
+            <button class="btn-warning" id="toggleOriginalBtn">Original zeigen</button>
+            <button class="btn-success" id="checkBtn">Prüfen</button>
+            <button class="btn-secondary" id="resetPracticeBtn">Antwort leeren</button>
+          </div>
+
+          <div id="originalPoemArea" style="display:none; margin-bottom:16px;"></div>
+          <div id="practiceInputs"></div>
+          <div id="practiceStatus" class="status info"></div>
+          <div id="results"></div>
+        </div>
+      </section>
+    </div>
+
+    <p class="footer-note">
+      Tipp: Das Gedicht wird im Browser gespeichert. Wenn du die Seite später wieder öffnest, bleibt es normalerweise erhalten.
+    </p>
+  </div>
+
+  <script>
+    const poemTitle = document.getElementById('poemTitle');
+    const stanzaCount = document.getElementById('stanzaCount');
+    const stanzaInputs = document.getElementById('stanzaInputs');
+    const practiceInputs = document.getElementById('practiceInputs');
+    const currentPoemInfo = document.getElementById('currentPoemInfo');
+    const originalPoemArea = document.getElementById('originalPoemArea');
+    const results = document.getElementById('results');
+    const editorStatus = document.getElementById('editorStatus');
+    const practiceStatus = document.getElementById('practiceStatus');
+
+    const STORAGE_KEY = 'gedicht-trainer-poem';
+
+    function setStatus(element, type, message) {
+      element.className = `status ${type} show`;
+      element.textContent = message;
+    }
+
+    function clearStatus(element) {
+      element.className = 'status info';
+      element.textContent = '';
+    }
+
+    function createStanzaFields(count, target, prefix, values = []) {
+      target.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = target === practiceInputs ? 'practice-block' : 'stanza-block';
+
+        const title = document.createElement('div');
+        title.className = 'stanza-title';
+        title.textContent = `Strophe ${i + 1}`;
+
+        const area = document.createElement('textarea');
+        area.id = `${prefix}-${i}`;
+        area.placeholder = target === practiceInputs
+          ? 'Schreibe hier die Strophe aus dem Kopf...'
+          : 'Gib hier die Strophe ein...';
+        area.value = values[i] || '';
+
+        wrapper.appendChild(title);
+        wrapper.appendChild(area);
+        target.appendChild(wrapper);
+      }
+    }
+
+    function getEditorStanzas() {
+      const count = Number(stanzaCount.value) || 0;
+      const stanzas = [];
+      for (let i = 0; i < count; i++) {
+        const area = document.getElementById(`editor-stanza-${i}`);
+        stanzas.push(area ? area.value.trim() : '');
+      }
+      return stanzas;
+    }
+
+    function getPracticeStanzas() {
+      const poem = loadPoem();
+      if (!poem) return [];
+      return poem.stanzas.map((_, i) => {
+        const area = document.getElementById(`practice-stanza-${i}`);
+        return area ? area.value.trim() : '';
+      });
+    }
+
+    function savePoem() {
+      const title = poemTitle.value.trim();
+      const count = Number(stanzaCount.value);
+      const stanzas = getEditorStanzas();
+
+      if (!title) {
+        setStatus(editorStatus, 'error', 'Bitte gib zuerst einen Titel ein.');
+        return;
+      }
+      if (!count || count < 1) {
+        setStatus(editorStatus, 'error', 'Bitte gib eine gültige Anzahl von Strophen ein.');
+        return;
+      }
+      if (stanzas.length !== count || stanzas.some(s => !s)) {
+        setStatus(editorStatus, 'error', 'Bitte fülle alle Strophen vollständig aus.');
+        return;
+      }
+
+      const poem = { title, stanzas };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(poem));
+      updateCurrentPoemInfo(poem);
+      preparePractice(poem);
+      setStatus(editorStatus, 'success', 'Gedicht gespeichert. Du kannst jetzt mit dem Üben starten.');
+    }
+
+    function loadPoem() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearPoem() {
+      localStorage.removeItem(STORAGE_KEY);
+      poemTitle.value = '';
+      stanzaCount.value = 2;
+      createStanzaFields(2, stanzaInputs, 'editor-stanza');
+      practiceInputs.innerHTML = '';
+      originalPoemArea.style.display = 'none';
+      originalPoemArea.innerHTML = '';
+      results.innerHTML = '';
+      updateCurrentPoemInfo(null);
+      clearStatus(editorStatus);
+      clearStatus(practiceStatus);
+      setStatus(editorStatus, 'warn', 'Gespeichertes Gedicht wurde gelöscht.');
+    }
+
+    function updateCurrentPoemInfo(poem) {
+      if (!poem) {
+        currentPoemInfo.className = 'empty-state';
+        currentPoemInfo.textContent = 'Noch kein Gedicht gespeichert.';
+        return;
+      }
+
+      currentPoemInfo.className = 'result-box';
+      currentPoemInfo.innerHTML = `
+        <div class="score">${escapeHtml(poem.title)}</div>
+        <div class="tiny">${poem.stanzas.length} Strophe(n)</div>
+      `;
+    }
+
+    function preparePractice(poem) {
+      if (!poem) return;
+      createStanzaFields(poem.stanzas.length, practiceInputs, 'practice-stanza');
+      results.innerHTML = '';
+      clearStatus(practiceStatus);
+      renderOriginal(poem, false);
+    }
+
+    function renderOriginal(poem, visible) {
+      if (!poem) {
+        originalPoemArea.style.display = 'none';
+        originalPoemArea.innerHTML = '';
+        return;
+      }
+
+      originalPoemArea.innerHTML = `
+        <div class="original-block">
+          <div class="stanza-title">Original: ${escapeHtml(poem.title)}</div>
+          ${poem.stanzas.map((stanza, index) => `
+            <div style="margin-bottom: 16px;">
+              <div class="tiny" style="margin-bottom: 6px;">Strophe ${index + 1}</div>
+              <div class="poem-preview">${escapeHtml(stanza)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      originalPoemArea.style.display = visible ? 'block' : 'none';
+    }
+
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .replace(/[„“"',;:!?\.]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const matrix = Array.from({ length: b.length + 1 }, () => []);
+      for (let i = 0; i <= b.length; i++) matrix[i][0] = i;
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          if (b.charAt(i - 1) === a.charAt(j - 1)) {
+            matrix[i][j] = matrix[i - 1][j - 1];
+          } else {
+            matrix[i][j] = Math.min(
+              matrix[i - 1][j - 1] + 1,
+              matrix[i][j - 1] + 1,
+              matrix[i - 1][j] + 1
+            );
+          }
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function similarityScore(original, input) {
+      const a = normalizeText(original);
+      const b = normalizeText(input);
+
+      if (!a && !b) return 100;
+      if (!a || !b) return 0;
+
+      const distance = levenshtein(a, b);
+      const maxLength = Math.max(a.length, b.length);
+      return Math.max(0, Math.round((1 - distance / maxLength) * 100));
+    }
+
+    function wordStats(original, input) {
+      const origWords = normalizeText(original).split(' ').filter(Boolean);
+      const inputWords = normalizeText(input).split(' ').filter(Boolean);
+      const originalSet = new Set(origWords);
+      const inputSet = new Set(inputWords);
+
+      let matching = 0;
+      inputWords.forEach(word => {
+        if (originalSet.has(word)) matching++;
+      });
+
+      const missing = origWords.filter(word => !inputSet.has(word));
+      const extras = inputWords.filter(word => !originalSet.has(word));
+
+      return {
+        matching,
+        originalCount: origWords.length,
+        inputCount: inputWords.length,
+        missing: [...new Set(missing)].slice(0, 8),
+        extras: [...new Set(extras)].slice(0, 8)
+      };
+    }
+
+    function getFeedbackLabel(score) {
+      if (score >= 90) return { label: 'Sehr gut', className: 'good' };
+      if (score >= 65) return { label: 'Ganz okay', className: 'ok' };
+      return { label: 'Noch üben', className: 'bad' };
+    }
+
+    function checkPoem() {
+      const poem = loadPoem();
+      if (!poem) {
+        setStatus(practiceStatus, 'error', 'Bitte speichere zuerst ein Gedicht.');
+        return;
+      }
+
+      const answers = getPracticeStanzas();
+      if (answers.some(a => !a)) {
+        setStatus(practiceStatus, 'warn', 'Bitte fülle alle Strophen aus, bevor du prüfst.');
+        return;
+      }
+
+      let total = 0;
+      const blocks = [];
+
+      poem.stanzas.forEach((stanza, index) => {
+        const answer = answers[index];
+        const score = similarityScore(stanza, answer);
+        const stats = wordStats(stanza, answer);
+        const feedback = getFeedbackLabel(score);
+        total += score;
+
+        blocks.push(`
+          <div class="result-box">
+            <div class="score">Strophe ${index + 1}: ${score}%</div>
+            <span class="badge ${feedback.className}">${feedback.label}</span>
+            <span class="badge ok">${stats.matching} passende Wörter</span>
+            <div style="margin-top:10px;">
+              <strong>Fehlende Wörter:</strong> ${stats.missing.length ? escapeHtml(stats.missing.join(', ')) : 'keine'}
+            </div>
+            <div style="margin-top:6px;">
+              <strong>Zusätzliche/falsche Wörter:</strong> ${stats.extras.length ? escapeHtml(stats.extras.join(', ')) : 'keine'}
+            </div>
+          </div>
+        `);
+      });
+
+      const average = Math.round(total / poem.stanzas.length);
+      const overall = getFeedbackLabel(average);
+
+      results.innerHTML = `
+        <div class="result-box" style="margin-bottom:14px;">
+          <div class="score">Gesamtergebnis: ${average}%</div>
+          <span class="badge ${overall.className}">${overall.label}</span>
+          <div style="margin-top:10px;">Titel: <strong>${escapeHtml(poem.title)}</strong></div>
+        </div>
+        ${blocks.join('')}
+      `;
+
+      if (average >= 90) {
+        setStatus(practiceStatus, 'success', 'Stark! Du kannst das Gedicht schon sehr gut.');
+      } else if (average >= 65) {
+        setStatus(practiceStatus, 'warn', 'Nicht schlecht – ein bisschen Übung fehlt noch.');
+      } else {
+        setStatus(practiceStatus, 'error', 'Da ist noch Luft nach oben. Schau dir das Original nochmal an und übe weiter.');
+      }
+    }
+
+    function resetPractice() {
+      const poem = loadPoem();
+      if (!poem) {
+        setStatus(practiceStatus, 'error', 'Es gibt noch kein gespeichertes Gedicht.');
+        return;
+      }
+      createStanzaFields(poem.stanzas.length, practiceInputs, 'practice-stanza');
+      results.innerHTML = '';
+      setStatus(practiceStatus, 'info', 'Deine Eingabe wurde geleert. Du kannst neu anfangen.');
+    }
+
+    function populateEditor(poem) {
+      if (!poem) {
+        createStanzaFields(Number(stanzaCount.value) || 2, stanzaInputs, 'editor-stanza');
+        return;
+      }
+      poemTitle.value = poem.title || '';
+      stanzaCount.value = poem.stanzas.length || 1;
+      createStanzaFields(poem.stanzas.length, stanzaInputs, 'editor-stanza', poem.stanzas);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('generateFieldsBtn').addEventListener('click', () => {
+      const count = Math.min(20, Math.max(1, Number(stanzaCount.value) || 1));
+      stanzaCount.value = count;
+      const existingValues = getEditorStanzas();
+      createStanzaFields(count, stanzaInputs, 'editor-stanza', existingValues);
+      setStatus(editorStatus, 'info', `Es wurden ${count} Strophenfelder erstellt.`);
+    });
+
+    document.getElementById('savePoemBtn').addEventListener('click', savePoem);
+    document.getElementById('clearPoemBtn').addEventListener('click', clearPoem);
+    document.getElementById('startPracticeBtn').addEventListener('click', () => {
+      const poem = loadPoem();
+      if (!poem) {
+        setStatus(practiceStatus, 'error', 'Bitte speichere zuerst ein Gedicht.');
+        return;
+      }
+      preparePractice(poem);
+      setStatus(practiceStatus, 'info', 'Übung gestartet. Schreibe jetzt jede Strophe aus dem Kopf.');
+    });
+
+    document.getElementById('toggleOriginalBtn').addEventListener('click', () => {
+      const poem = loadPoem();
+      if (!poem) {
+        setStatus(practiceStatus, 'error', 'Bitte speichere zuerst ein Gedicht.');
+        return;
+      }
+      const currentlyVisible = originalPoemArea.style.display === 'block';
+      renderOriginal(poem, !currentlyVisible);
+      setStatus(practiceStatus, 'info', currentlyVisible ? 'Original wieder ausgeblendet.' : 'Original wird angezeigt.');
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', checkPoem);
+    document.getElementById('resetPracticeBtn').addEventListener('click', resetPractice);
+
+    (function init() {
+      const poem = loadPoem();
+      if (poem) {
+        populateEditor(poem);
+        updateCurrentPoemInfo(poem);
+        preparePractice(poem);
+      } else {
+        createStanzaFields(2, stanzaInputs, 'editor-stanza');
+        updateCurrentPoemInfo(null);
+      }
+    })();
+  </script>
+</body>
+</html>
